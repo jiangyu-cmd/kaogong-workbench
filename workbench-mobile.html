@@ -5,6 +5,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>我的工作台</title>
+<script src="https://cdn.jsdelivr.net/npm/leancloud-storage@4.15.2/dist/av-live-query-min.js"></script>
 <style>
   /* ============================================================
      THEME TOKENS — 一处改色，整站换肤（简约·墨色中性默认）
@@ -418,6 +419,15 @@ const CONFIG = {
   slogan: "Civil Service & Career Prep",
   brand: "考",                          // 抽屉左上角字符标（品牌缩写）
 
+  // LeanCloud 配置：多设备互通数据。注册后把 AppID / AppKey / 服务器地址填进来
+  lc: {
+    enabled: false,                       // 填好配置后改成 true 开启云端同步
+    appId: "你的 AppID",
+    appKey: "你的 AppKey",
+    serverURL: "https://你的域名.api.lncldglobal.com",
+    syncCode: "jiangyu123",               // 同步码：手机和电脑填同一个就能共享数据
+  },
+
   // 每日一句（一周七天各一句，按星期轮换：周一→周日）
   quotes: [
     "新的一周，从一套真题开始。",               // 周一
@@ -584,16 +594,58 @@ const modOf = k => CONFIG.modules.find(m=>m.key===k);
 const $ = s => document.querySelector(s);
 
 const store = {
+  lcReady: false,
+  lcObj: null,
+  seed(){
+    const d={}; CONFIG.modules.forEach(m => d[m.key] = structuredClone(m.seed||[])); return d;
+  },
+  init(){
+    if(!CONFIG.lc.enabled || typeof AV==='undefined') return;
+    AV.init({ appId: CONFIG.lc.appId, appKey: CONFIG.lc.appKey, serverURL: CONFIG.lc.serverURL });
+  },
   load(){
     const raw = localStorage.getItem(CONFIG.storageKey);
-    if(raw){ try { return JSON.parse(raw); } catch(e){} }
-    const d = {};
-    CONFIG.modules.forEach(m => d[m.key] = structuredClone(m.seed||[]));
+    const local = raw ? (()=>{ try { return JSON.parse(raw); } catch(e){ return null; } })() : null;
+    const d = local || this.seed();
+    if(CONFIG.lc.enabled && typeof AV!=='undefined') this.loadCloud(d);
     return d;
   },
-  save(){ localStorage.setItem(CONFIG.storageKey, JSON.stringify(data)); },
+  async loadCloud(localData){
+    try {
+      const q = new AV.Query('WorkbenchData').equalTo('syncCode', CONFIG.lc.syncCode);
+      const res = await q.first();
+      if(res){
+        const cloud = res.get('payload');
+        if(cloud && Object.keys(cloud).length){
+          Object.assign(data, cloud);
+          localStorage.setItem(CONFIG.storageKey, JSON.stringify(data));
+          render();
+        }
+        this.lcObj = res;
+      } else {
+        this.lcObj = new AV.Object('WorkbenchData');
+        this.lcObj.set('syncCode', CONFIG.lc.syncCode);
+        this.lcObj.set('payload', localData);
+        await this.lcObj.save();
+      }
+      this.lcReady = true;
+    } catch(e){ console.warn('LeanCloud sync failed', e); }
+  },
+  save(){
+    localStorage.setItem(CONFIG.storageKey, JSON.stringify(data));
+    if(CONFIG.lc.enabled && typeof AV!=='undefined') this.saveCloud();
+  },
+  async saveCloud(){
+    try {
+      if(!this.lcObj) return;
+      this.lcObj.set('payload', data);
+      await this.lcObj.save();
+    } catch(e){ console.warn('LeanCloud save failed', e); }
+  }
 };
-let data = store.load();
+let data = store.seed();
+store.init();
+store.load();
 let view = "home";            // home | insight | <moduleKey>
 function persist(){ store.save(); render(); }
 
@@ -1157,36 +1209,8 @@ function attr(s){ return esc(s).replace(/"/g,'&quot;'); }
 buildDrawer();
 render();
 </script>
-  <div style="padding:16px 16px 8px;text-align:center;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
-    <button id="mobExport" style="padding:8px 14px;background:rgba(255,255,255,0.95);border:1px solid #e5e5e5;border-radius:999px;font-size:13px;color:#333;box-shadow:0 2px 8px rgba(0,0,0,0.06);cursor:pointer;">⬇️ 导出数据</button>
-    <button id="mobImport" style="padding:8px 14px;background:rgba(255,255,255,0.95);border:1px solid #e5e5e5;border-radius:999px;font-size:13px;color:#333;box-shadow:0 2px 8px rgba(0,0,0,0.06);cursor:pointer;">⬆️ 导入数据</button>
-    <input type="file" id="mobImportFile" accept=".json" style="display:none;">
-  </div>
   <div style="padding:12px 16px 32px;text-align:center;">
-    <a href="workbench-desktop.html" style="display:inline-flex;align-items:center;gap:6px;padding:10px 18px;background:#fff;border:1px solid #d9d5cf;border-radius:999px;font-size:13px;color:#2c2925;box-shadow:0 2px 8px rgba(0,0,0,0.08);font-weight:500;">💻 切换到电脑版</a>
+    <a href="workbench-desktop.html" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:rgba(255,255,255,0.9);border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--text);">💻 电脑版</a>
   </div>
-  <script>
-    (function(){
-      function exportData(){
-        const obj={};
-        for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k) obj[k]=localStorage.getItem(k); }
-        const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
-        const url=URL.createObjectURL(blob);
-        const a=document.createElement('a'); a.href=url; a.download='kaogong-workbench-'+new Date().toISOString().slice(0,10)+'.json'; a.click(); URL.revokeObjectURL(url);
-      }
-      function importData(text){
-        try{
-          const obj=JSON.parse(text);
-          if(!confirm('导入会覆盖当前所有本地数据，确定继续？')) return;
-          localStorage.clear(); Object.keys(obj).forEach(k=>localStorage.setItem(k,obj[k]));
-          alert('导入成功，页面即将刷新'); location.reload();
-        }catch(e){ alert('文件格式错误：'+e.message); }
-      }
-      document.getElementById('mobExport').onclick=exportData;
-      const file=document.getElementById('mobImportFile');
-      document.getElementById('mobImport').onclick=()=>file.click();
-      file.onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>importData(r.result); r.readAsText(f); };
-    })();
-  </script>
 </body>
 </html>
