@@ -1,0 +1,125 @@
+import { isoToday } from './utils'
+
+export const defaultModules = [
+  {
+    key: 'todo',
+    name: '今日计划',
+    type: 'todo',
+    icon: 'list',
+    color: '#5a5248',
+    config: {
+      priorities: [
+        { key: 'P0', label: '重要', color: '#f6ece9', text: '#c25d4f' },
+        { key: 'P1', label: '一般', color: '#f6efe6', text: '#bd8a4e' },
+        { key: 'P2', label: '随手', color: '#eef2ec', text: '#6f8f6a' },
+      ],
+      desc: '考公与秋招每日任务清单',
+    },
+    seed: [
+      { title: '完成行测判断推理 40 题', done: false, note: '限时 35 分钟，重点复盘错题', meta: { priority: 'P0' } },
+      { title: '精读 1 篇申论范文并摘抄金句', done: false, note: '关注开头结尾和论证结构', meta: { priority: 'P0' } },
+      { title: '修改秋招简历并投递 2 家目标公司', done: false, note: '优先国企/事业单位相关岗位', meta: { priority: 'P1' } },
+      { title: '浏览当日时政热点 15 分钟', done: true, note: '人民日报 / 学习强国', meta: { priority: 'P2' } },
+    ],
+  },
+  {
+    key: 'checkin',
+    name: '每日打卡',
+    type: 'checkin',
+    icon: 'check',
+    color: '#6f8f6a',
+    config: { desc: '晨读·刷题·复盘等每日习惯' },
+    seed: [
+      { title: '晨读时政 / 常识 20 分钟', log: {} },
+      { title: '行测刷题 ≥ 60 道', log: {} },
+      { title: '申论动笔练习 1 道', log: {} },
+      { title: '睡前复盘今日错题', log: {} },
+    ],
+  },
+  {
+    key: 'study',
+    name: '学习进度',
+    type: 'progress',
+    icon: 'book',
+    color: '#5f7a99',
+    config: { unit: '题/章', desc: '行测·申论·面试·专业科目' },
+    seed: [
+      { title: '行测 - 言语理解', current: 320, target: 800, unit: '题', note: '目标：稳定在 80% 正确率以上' },
+      { title: '行测 - 判断推理', current: 280, target: 800, unit: '题', note: '图推 + 逻辑判断重点突破' },
+      { title: '申论 - 真题练习', current: 5, target: 20, unit: '套', note: '近五年国考/省考真题' },
+      { title: '结构化面试 - 答题训练', current: 12, target: 50, unit: '题', note: '录音复盘，控制答题时间' },
+    ],
+  },
+  {
+    key: 'job',
+    name: '秋招进度',
+    type: 'progress',
+    icon: 'target',
+    color: '#b5715a',
+    config: { unit: '家/场', desc: '简历·投递·笔试·面试·offer' },
+    seed: [
+      { title: '目标公司投递', current: 8, target: 30, unit: '家', note: '国企、央企、事业单位优先' },
+      { title: '笔试完成', current: 2, target: 10, unit: '场', note: '行测 + 性格测评 + 专业笔试' },
+      { title: '面试完成', current: 1, target: 8, unit: '场', note: '单面 / 群面 / HR 面' },
+      { title: 'offer 收获', current: 0, target: 3, unit: '个', note: '保底 + 冲刺 + 理想' },
+    ],
+  },
+  {
+    key: 'apply',
+    name: '投递记录',
+    type: 'note',
+    icon: 'briefcase',
+    color: '#b5715a',
+    config: {
+      moods: ['投递中', '笔试中', '面试中', '已offer', '已结束'],
+      fields: [
+        { key: 'company', label: '公司名称', type: 'text', placeholder: '例如：中国石油 / 某省税务局' },
+        { key: 'position', label: '岗位名称', type: 'text', placeholder: '例如：综合管理岗 / 行政执法岗' },
+        { key: 'url', label: '投递网址', type: 'text', placeholder: 'https://...' },
+        { key: 'firstApply', label: '是否一投', type: 'select', options: ['是', '否'] },
+        { key: 'applyDate', label: '投递日期', type: 'text', placeholder: '例如：2026-09-01' },
+        { key: 'deadline', label: '截止日期', type: 'text', placeholder: '例如：2026-09-15' },
+      ],
+      desc: '秋招公司投递明细·网址·进度',
+    },
+    seed: [
+      {
+        title: '中国石油 - 综合管理岗',
+        content: 'base 北京，要求硕士及以上学历，专业不限。',
+        mood: '投递中',
+        date: isoToday(),
+        meta: { company: '中国石油', position: '综合管理岗', url: 'https://zhaopin.cnpc.com.cn', firstApply: '是', applyDate: '2026-08-18', deadline: '2026-09-10' },
+      },
+      {
+        title: '某省税务局 - 行政执法岗',
+        content: '国考岗位，行测 + 申论，准备报名。',
+        mood: '投递中',
+        date: isoToday(),
+        meta: { company: '某省税务局', position: '行政执法岗', url: 'http://bm.scs.gov.cn', firstApply: '否', applyDate: '2026-08-19', deadline: '2026-10-15' },
+      },
+      {
+        title: '某市属国企 - 党建宣传岗',
+        content: '已完成简历投递，等待笔试通知。',
+        mood: '笔试中',
+        date: isoToday(),
+        meta: { company: '某市属国企', position: '党建宣传岗', url: '', firstApply: '是', applyDate: '2026-08-20', deadline: '2026-09-20' },
+      },
+    ],
+  },
+  {
+    key: 'note',
+    name: '错题 / 金句',
+    type: 'note',
+    icon: 'pen',
+    color: '#7d7195',
+    config: {
+      moods: ['错题', '金句', '面试', '时政', '其他'],
+      desc: '错题要点·申论金句·面试经验',
+    },
+    seed: [
+      { title: '申论开头万能句式', content: '近年来，随着我国经济社会快速发展，……问题日益受到社会关注。解决好这一问题，关系到人民群众的切身利益，也关系到国家治理体系和治理能力现代化。', mood: '金句', date: isoToday() },
+      { title: '行测资料分析易错点', content: '注意单位换算（亿/万、吨/千克）、时间陷阱（同比/环比）、以及比重变化的判断方向。', mood: '错题', date: isoToday() },
+      { title: '面试自我介绍框架', content: '1. 基本信息 2. 教育背景与核心能力 3. 相关实习/项目经历 4. 求职动机与职业规划。控制在 1.5 分钟以内。', mood: '面试', date: isoToday() },
+    ],
+  },
+]

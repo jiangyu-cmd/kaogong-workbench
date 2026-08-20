@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  accounts      Account[]
+  sessions      Session[]
+  modules       Module[]
+  records       Record[]
+  dailyStats    DailyStat[]
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Module {
+  id        String   @id @default(cuid())
+  userId    String
+  key       String
+  name      String
+  type      String   // todo | checkin | progress | note | finance
+  icon      String   @default("list")
+  color     String   @default("#5a5248")
+  sortOrder Int      @default(0)
+  config    String?  @db.Text // JSON: priorities, moods, fields, unit, desc...
+  seed      String?  @db.Text // JSON: default items
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  records   Record[]
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
+}
+
+model Record {
+  id        String   @id @default(cuid())
+  userId    String
+  moduleId  String
+  title     String
+  done      Boolean? @default(false)
+  current   Int?
+  target    Int?
+  unit      String?
+  note      String?  @db.Text
+  content   String?  @db.Text
+  mood      String?
+  meta      String?  @db.Text // JSON: custom fields like company, url, deadline...
+  log       String?  @db.Text // JSON: checkin log map
+  date      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  module Module @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+}
+
+model DailyStat {
+  id            String @id @default(cuid())
+  userId        String
+  date          String
+  focusMinutes  Int    @default(0)
+  todoDoneCount Int    @default(0)
+  checkinCount  Int    @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+}
