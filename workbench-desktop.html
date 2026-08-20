@@ -1339,8 +1339,36 @@ function attr(s){ return esc(s).replace(/"/g,'&quot;'); }
 buildNav();
 render();
 </script>
+  <div style="position:fixed;bottom:12px;left:12px;z-index:9999;display:flex;gap:8px;">
+    <button id="deskExport" style="padding:8px 12px;background:rgba(255,255,255,0.95);border:1px solid #e5e5e5;border-radius:999px;font-size:12px;color:#333;box-shadow:0 2px 8px rgba(0,0,0,0.06);cursor:pointer;">⬇️ 导出</button>
+    <button id="deskImport" style="padding:8px 12px;background:rgba(255,255,255,0.95);border:1px solid #e5e5e5;border-radius:999px;font-size:12px;color:#333;box-shadow:0 2px 8px rgba(0,0,0,0.06);cursor:pointer;">⬆️ 导入</button>
+    <input type="file" id="deskImportFile" accept=".json" style="display:none;">
+  </div>
   <div style="position:fixed;bottom:12px;right:12px;z-index:9999;">
     <a href="workbench-mobile.html" style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:rgba(255,255,255,0.9);border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,0.06);">📱 手机版</a>
   </div>
+  <script>
+    (function(){
+      function exportData(){
+        const obj={};
+        for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k) obj[k]=localStorage.getItem(k); }
+        const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+        const url=URL.createObjectURL(blob);
+        const a=document.createElement('a'); a.href=url; a.download='kaogong-workbench-'+new Date().toISOString().slice(0,10)+'.json'; a.click(); URL.revokeObjectURL(url);
+      }
+      function importData(text){
+        try{
+          const obj=JSON.parse(text);
+          if(!confirm('导入会覆盖当前所有本地数据，确定继续？')) return;
+          localStorage.clear(); Object.keys(obj).forEach(k=>localStorage.setItem(k,obj[k]));
+          alert('导入成功，页面即将刷新'); location.reload();
+        }catch(e){ alert('文件格式错误：'+e.message); }
+      }
+      document.getElementById('deskExport').onclick=exportData;
+      const file=document.getElementById('deskImportFile');
+      document.getElementById('deskImport').onclick=()=>file.click();
+      file.onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>importData(r.result); r.readAsText(f); };
+    })();
+  </script>
 </body>
 </html>
