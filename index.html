@@ -4,20 +4,64 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>考公 · 秋招工作台</title>
-  <script>
-    if (/Mobi|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
-      location.href = 'workbench-mobile.html';
-    } else {
-      location.href = 'workbench-desktop.html';
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      background: #f8f6f3;
+      color: #3d3d3d;
     }
+    .box {
+      text-align: center;
+      padding: 2rem;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+    p { color: #6b6b6b; margin-bottom: 1.5rem; }
+    .links a {
+      display: inline-block;
+      margin: 0 0.5rem;
+      padding: 0.6rem 1.2rem;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 0.95rem;
+    }
+    .desktop {
+      background: #2d2d2d;
+      color: #fff;
+    }
+    .mobile {
+      background: #e8e1d8;
+      color: #3d3d3d;
+    }
+  </style>
+  <script>
+    (function () {
+      var isMobileUA = /Mobi|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|webOS|Kindle/i.test(navigator.userAgent);
+      var isSmallScreen = window.innerWidth <= 768;
+      if (isMobileUA || isSmallScreen) {
+        location.replace('workbench-mobile.html');
+      } else {
+        location.replace('workbench-desktop.html');
+      }
+    })();
   </script>
 </head>
 <body>
-  <p>正在跳转…</p>
-  <p>如果没有自动跳转，请手动选择：</p>
-  <ul>
-    <li><a href="workbench-desktop.html">电脑版</a></li>
-    <li><a href="workbench-mobile.html">手机版</a></li>
-  </ul>
+  <div class="box">
+    <h1>考公 · 秋招工作台</h1>
+    <p>正在根据你的设备跳转…</p>
+    <div class="links">
+      <a class="desktop" href="workbench-desktop.html">电脑版</a>
+      <a class="mobile" href="workbench-mobile.html">手机版</a>
+    </div>
+  </div>
 </body>
 </html>
